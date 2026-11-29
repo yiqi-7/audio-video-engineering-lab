@@ -15,8 +15,8 @@
 
 ## 从今天开始
 
-1. 阅读 [重要性分层与工程师视角](docs/00-priority-and-engineering.md)、[总路线图](docs/01-roadmap.md) 和 [学习方法](docs/00-study-method.md)。
-2. 按 [第 1 周计划](docs/weeks/week-01.md) 完成第一个 WAV 检查器实验。
+1. 阅读 [教程入口](docs/tutorial/README.md)、[重要性分层与工程师视角](docs/00-priority-and-engineering.md)、[总路线图](docs/01-roadmap.md) 和 [学习方法](docs/00-study-method.md)。
+2. 按 [第 1 周计划](docs/weeks/week-01.md) 学习 [教程第 1 章](docs/tutorial/01-media-data.md)，完成第一个 WAV 检查器实验。
 3. 使用 [每日记录模板](logs/template.md) 写学习日志，每天提交一次小变更。
 4. 每周结束后按照每周的“完成标准”验收，未通过的内容进入下一周的补强清单。
 

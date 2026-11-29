@@ -37,6 +37,24 @@
 
 能画出 WebRTC 从采集到渲染的端到端路径，解释 ICE、DTLS、SRTP 的职责，并能使用浏览器统计信息定位卡顿或丢包的可能原因。
 
-## 每周任务格式
+## 教程对应关系
+
+每周先阅读对应的教程章节，再执行周计划中的实验和验收：
+
+| 周次 | 教程 |
+| --- | --- |
+| 1 | [学习入口](tutorial/00-getting-started.md)、[音视频数据](tutorial/01-media-data.md) |
+| 2 | [协议与网络](tutorial/02-protocols.md) |
+| 3 | [编码与封装](tutorial/03-codecs-containers.md) |
+| 4 | [流媒体系统](tutorial/04-streaming-architecture.md) |
+| 5 | [FFmpeg 命令行](tutorial/05-ffmpeg-cli.md) |
+| 6 | [FFmpeg 实时链路](tutorial/06-ffmpeg-streaming.md) |
+| 7 | [滤镜与采集](tutorial/07-filters-capture.md) |
+| 8 | [FFmpeg C/C++ API](tutorial/08-ffmpeg-api.md) |
+| 9–10 | [FFplay 源码模型](tutorial/09-ffplay-model.md) |
+| 11 | [FFmpeg 命令行](tutorial/05-ffmpeg-cli.md)、[FFmpeg API](tutorial/08-ffmpeg-api.md)、[FFplay 源码模型](tutorial/09-ffplay-model.md) |
+| 12–13 | [WebRTC 建连与 API](tutorial/10-webrtc-connection.md) |
+| 14–15 | [WebRTC 质量与安全](tutorial/11-webrtc-quality.md) |
+| 16 | [工程交付与排障](tutorial/12-engineering-delivery.md) |
 
 每周只安排一个主问题，例如“为什么同一个视频在不同封装中表现不同？”。所有阅读和实验都围绕主问题服务。周末用 5 分钟录音或文字回答主问题，答案必须引用本周自己的实验结果。

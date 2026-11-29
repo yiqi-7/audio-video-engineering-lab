@@ -32,7 +32,8 @@ outputs/
 .DS_Store
 Thumbs.db
 
-# Local notes and secrets
+# Task state and local notes
+.jspace/
 .env
 .env.*
 local-config/
