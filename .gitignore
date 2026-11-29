@@ -1,0 +1,38 @@
+# C++ / CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.obj
+*.o
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Generated media and captures
+*.wav
+*.pcm
+*.yuv
+*.h264
+*.h265
+*.mp4
+*.mkv
+*.flv
+*.ts
+*.jpg
+*.png
+capture/
+outputs/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local notes and secrets
+.env
+.env.*
+local-config/

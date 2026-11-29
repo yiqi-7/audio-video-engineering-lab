@@ -1,0 +1,2 @@
+add_executable(wav_inspector wav_inspector.cpp)
+target_compile_features(wav_inspector PRIVATE cxx_std_17)
