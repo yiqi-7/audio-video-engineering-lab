@@ -78,6 +78,8 @@ review(week-11): summarize ffplay packet queue
 
 每条学习记录至少写清楚：做了什么、产出了什么、遇到了什么、下一步是什么。完整规范见 [GitHub 工作流](docs/06-github-workflow.md)。
 
+仓库已关联 <https://github.com/yiqi-7/audio-video-engineering-lab>；日常提交、推送和安全保存 Token 的方法见 [GitHub 上传指南](docs/github-push-guide.md)。
+
 ## 范围说明
 
 Live555 原计划第 26–28 周已从路线中移除。RTSP、RTP、流媒体服务器和传输问题仍会通过 FFmpeg、协议分析和 WebRTC 学习覆盖。未来如果工作目标明确需要 Live555，再单独开一个专题分支。
