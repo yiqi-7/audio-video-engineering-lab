@@ -1,88 +1,180 @@
-# 10 WebRTC 建连与 API：从信令到媒体轨道
+# 10 WebRTC 建连与 API：两个端点如何在未知网络中相遇
 
 - 对应周次：第 12–13 周
-- 重要性：第 12 周 A，第 13 周 B
-- 主问题：两个浏览器如何在不知道对方网络拓扑时建立安全媒体连接？
+- 重要性：A 建连深学，B API 常用掌握
+- 主问题：两个浏览器如何在不知道对方网络拓扑时建立媒体连接？
+- 工程边界：重点是信令、Offer/Answer、SDP、ICE/STUN/TURN、状态和对象边界；不实现完整 SFU 或浏览器底层。
 
 ## 速读结论
 
-WebRTC 的连接建立可以拆成三条线：信令交换会话描述，ICE 找到可用网络路径，DTLS/SRTP 建立并保护媒体传输。信令服务器通常只转发 Offer、Answer 和 candidate，不必承载媒体。
+WebRTC 把问题拆成两半：**信令负责交换“我想怎么连”，ICE 负责找到“实际能走的路”，媒体在 DTLS/SRTP 保护下传输**。信令服务器不是媒体服务器；SDP 不是配置文件；ICE candidate 不是最终地址列表，而是候选路径。
 
-`RTCPeerConnection` 管理连接、协商、传输和媒体轨道；`getUserMedia` 获取本地设备轨道；`RTCDataChannel` 传输应用数据。对象边界和状态变化比 API 名称更重要。
+工程判断链：
+
+```text
+getUserMedia → RTCPeerConnection → createOffer/Answer → setLocal/RemoteDescription
+→ ICE gathering/candidate 交换 → connection state → DTLS → 媒体流动
+```
+
+判断原则：
+
+- `signalingState`、`iceConnectionState`、`iceGatheringState`、`connectionState` 代表不同阶段，不能混用。
+- 信令失败看 Offer/Answer 交换；ICE 失败看 candidate 和连通性检查；媒体失败看 track/transceiver 和 stats。
+- glare（双方同时 offer）不是浏览器 bug，而是信令设计问题。
+- TURN 不是“服务器一定转发媒体”，而是在直连/P2P 不可用时提供中继候选。
 
 ## 核心原理：建连时序
 
-```text
-呼叫方                         被呼叫方
-  | -- createOffer ------------> |
-  | -- setLocalDescription ----> |
-  | -- signal offer ------------>|
-  | <----------- signal answer --|
-  | <----------- ICE candidate --|
-  | -- ICE candidate -----------> |
-  | ===== ICE connectivity ===== |
-  | ===== DTLS/SRTP media ====== |
-```
+典型完美协商时序：
 
-实际 candidate 可能在 Offer/Answer 之后异步到达。生产信令要处理 candidate 缓存、连接关闭、重复消息、超时和重连，而不是只处理理想顺序。
+1. A 创建 `RTCPeerConnection`，添加本地 track/transceiver。
+2. A `createOffer()`，得到 SDP。
+3. A `setLocalDescription(offer)`，开始 gathering ICE candidates。
+4. 信令服务器把 offer 发给 B。
+5. B `setRemoteDescription(offer)`。
+6. B `createAnswer()`，`setLocalDescription(answer)`。
+7. 信令把 answer 发回 A，A `setRemoteDescription(answer)`。
+8. 双方交换 ICE candidate。
+9. ICE 连通性检查选择路径。
+10. DTLS 握手建立安全上下文，SRTP 传输媒体。
+
+工程要点：
+
+- `setLocalDescription` 后才会开始生成 candidate；过早发送 candidate 会丢失。
+- candidate 可以 trickle 逐个发送，也可以等 gathering 完成后统一发送。
+- 如果 answer 到达前收到 candidate，需要缓存，等 remote description 设置后再 add。
+- `onnegotiationneeded` 表示需要重新协商，常用于添加/移除 track 后再发起 offer。
 
 ## 核心原理：SDP 和信令
 
-SDP 描述媒体方向、编解码、payload type、候选相关信息和协商参数。工程阅读时重点看 `m=` 行、方向属性、codec、BUNDLE、`rtcp-mux` 和媒体 MID。它不是媒体数据，也不是完整的鉴权系统。信令层要定义消息类型、会话 ID、发送方、版本、超时和错误响应。
+SDP 描述媒体能力和传输参数。工程上不必背完整格式，但要读懂关键行：
 
-当两端同时创建 Offer 时会出现 glare；生产实现要使用完美协商模式、回滚或明确的发起方规则。`negotiationneeded` 可能连续触发，不能把每次触发都当成可以立即发送的新 Offer。
+- `m=audio` / `m=video`：媒体类型、端口、协议、payload type。
+- `a=rtpmap`：payload type 到 codec/采样率的映射。
+- `a=sendrecv` / `sendonly` / `recvonly` / `inactive`：方向。
+- `a=group:BUNDLE`：多路媒体复用同一传输通道。
+- `a=rtcp-mux`：RTP/RTCP 复用。
+- `a=ice-ufrag` / `a=ice-pwd`：ICE 短连接认证信息。
+- `a=fingerprint`：DTLS 证书指纹。
+- `a=candidate`：ICE 候选地址。
 
-工程上不要把任意 SDP 文本无条件信任地拼接到命令或日志中；需要限制大小、校验会话归属和防止注入。
+信令服务器负责可靠传递 offer/answer/candidate，并管理房间、成员和权限。它不参与 RTP 媒体转发，除非你额外实现 SFU/MCU。
+
+### glare 与完美协商
+
+双方同时发起 offer 会产生 glare。解决方式：
+
+- 简单方案：约定一方只回答、不主动 offer。
+- 健壮方案：实现 perfect negotiation，双方都能处理 collision，通过 polite/impolite 角色回滚本地 offer。
+
+不处理 glare 的典型表现是 `setRemoteDescription` 报状态错误，或者双方都认为自己在等待 answer。
 
 ## 核心原理：ICE、STUN、TURN
 
-ICE 收集候选地址并进行连通性检查：
+ICE 目标是找到一条双方都能走通的路径。候选类型：
 
-- host：本机地址。
-- server reflexive：通过 STUN 发现的公网映射地址。
-- relay：TURN 中继地址。
+- **host**：本机局域网地址。
+- **srflx**：通过 STUN 发现的公网映射地址。
+- **relay**：通过 TURN 服务器中继的地址。
 
-直连失败不一定是代码逻辑错误，可能是 NAT、企业网络或防火墙限制。TURN 能提高可达性，但会增加服务器带宽和成本。
+STUN 只告诉端点“你在公网看来是什么地址”，不转发媒体。TURN 提供中继，用于对称 NAT、严格防火墙或 UDP 被封的场景，代价是服务器带宽和延迟。
 
-## 工程实践：常用 API 的边界
+ICE 连通性检查会按优先级尝试 candidate pair。最终选中的路径可能不是最低延迟路径，而是当前可用的最佳路径；网络变化后 ICE 可能重新选择。
 
-```javascript
-const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
-const pc = new RTCPeerConnection({iceServers: [...]});
-for (const track of stream.getTracks()) pc.addTrack(track, stream);
-pc.onicecandidate = event => signal({type: 'candidate', candidate: event.candidate});
-pc.ontrack = event => remoteVideo.srcObject = event.streams[0];
-```
+工程配置要点：
 
-这段代码展示关系，不是完整生产信令实现。必须处理权限拒绝、设备不存在、track 结束、连接关闭和远端流替换。
+- 只配 STUN：多数家庭网络可用，企业网络可能失败。
+- 配 TURN：提高成功率，但需要鉴权、带宽、地域和成本规划。
+- candidate 交换必须及时；gathering 完成后才发 candidate 会显著增加首帧时间。
 
-`RTCDataChannel` 有自己的可靠性、顺序和拥塞语义；不要把大文件或高频控制消息无节制地塞入媒体通道。
+## 工程实践：API 边界与状态机
 
-## 工程实践：状态机
+### 对象边界
 
-至少观察：`signalingState`、`iceGatheringState`、`iceConnectionState`、`connectionState`。状态机比单个 `ontrack` 回调更能说明连接卡在哪里。
+- `getUserMedia`：获取本地媒体 track，失败常见于权限或设备不存在。
+- `RTCPeerConnection`：管理连接、收发 track、统计和状态。
+- `MediaStreamTrack`：单路音频/视频轨道，有 enabled、ended、readyState。
+- `RTCRtpTransceiver`：描述一路 RTP 收发方向和 codec 能力。
+- `RTCDataChannel`：基于 SCTP 的数据通道，常用于信令之外的可控数据。
+
+对象所有权要清楚：
+
+- stop track 不会自动关闭 peer connection。
+- close peer connection 不会自动释放所有外部 UI/定时器/信令监听。
+- addTrack 后仍要跟踪本地 track 的生命周期。
+- transceiver 的 direction 决定能否收/发，不能只看有没有 track。
+
+### 状态机
+
+不同状态回答不同问题：
+
+| 状态 | 回答的问题 |
+| --- | --- |
+| `signalingState` | Offer/Answer 协商到哪一步 |
+| `iceGatheringState` | candidate 收集是否完成 |
+| `iceConnectionState` | ICE 路径是否连通/失败/断开 |
+| `connectionState` | 整体连接是否可用 |
+| `peerConnectionState` | 更新版整体状态（按浏览器支持） |
+
+不要只监听一个状态。连接失败可能是 ICE 没路径、DTLS 没完成、track 方向不对或媒体被浏览器阻止。
 
 ## 实验：最小双页面通话
 
-做一个最小双页面实验：
+1. 用一个极简信令服务器（WebSocket）连接两个页面。
+2. 页面 A/B 各自 `getUserMedia` 并显示本地预览。
+3. 实现 Offer/Answer 交换和 trickle ICE candidate。
+4. 记录以下日志：
 
-1. 获取摄像头/麦克风权限。
-2. 创建 PeerConnection 并添加 track。
-3. 通过手工复制或本地信令交换 Offer/Answer。
-4. 保存 ICE candidate 和状态变化。
-5. 关闭设备、拒绝权限或使用错误 STUN/TURN，记录失败状态。
+```text
+timestamp | role(A/B) | signalingState | iceGatheringState | iceConnectionState
+| connectionState | candidate type | selected pair | error
+```
+
+5. 验证场景：
+
+- 正常双端连接。
+- B 晚加入房间。
+- 一方刷新页面。
+- 双方同时点击发起（观察 glare）。
+- 关闭摄像头权限。
+
+6. 每个场景输出一张时序图，标出失败发生在哪一步。
 
 ## 常见故障
 
-- **没有 candidate**：权限、ICE server、网络或候选收集时机。
-- **有 candidate 但 checking 失败**：NAT、防火墙、地址不可达或 TURN 配置。
-- **连接 connected 但无远端画面**：track 协商、方向、编码能力或渲染问题。
-- **重复触发协商**：同时修改 transceiver/track，没有处理协商队列。
+| 现象 | 先看的证据 | 可能模块 | 定位动作 |
+| --- | --- | --- | --- |
+| 一直 `connecting` | candidate、ICE state、selected pair | ICE | 检查 STUN/TURN、防火墙、candidate 是否送达 |
+| `setRemoteDescription` 报状态错 | signalingState、是否双方 offer | 信令/glare | 实现排队或 perfect negotiation |
+| 连接成功但无远端画面 | track、transceiver direction、mute 状态 | 媒体协商 | 检查 m 行方向、track 是否添加、stats 是否收到字节 |
+| 本地预览正常远端黑屏 | bytesSent/bytesReceived、framesDecoded | 媒体路径 | 判断是没发、没收还是没解码 |
+| 刷新后旧连接残留 | close、track stop、房间状态 | 生命周期 | 明确 close、清理监听和 UI 状态 |
+| 企业网络失败 | candidate 类型、TURN 是否使用 | NAT/防火墙 | 配置 TURN over TCP/TLS 并记录中继路径 |
+| DataChannel 不通 | state、SCTP、 negotiated 标志 | 数据通道 | 确认创建方/接收方与 negotiated 配置一致 |
 
 ## 自测
 
-1. 信令服务器是否必须转发媒体？为什么？
-2. STUN 和 TURN 的职责有什么区别？
-3. Offer/Answer 和 ICE candidate 为什么可能异步？
-4. `RTCPeerConnection`、track、DataChannel 分别管理什么？
-5. 根据连接状态，如何判断问题卡在收集、检查还是媒体建立？
+### 复述
+
+1. 信令服务器和媒体路径的职责分别是什么？
+2. Offer/Answer 的基本流程是什么？
+3. STUN 和 TURN 的区别是什么？
+
+### 解释
+
+4. 为什么 `setLocalDescription` 才开始收集/发送 candidate？
+5. 为什么 glare 是信令设计问题？
+6. 为什么 SDP 中的 direction 会导致“有连接无画面”？
+7. 为什么连接成功不等于媒体成功？
+
+### 诊断
+
+8. 两端一直 `connecting`，按什么顺序收集证据？
+9. 远端没有画面但 stats 显示 bytesReceived 增长，下一步查什么？
+10. 双方同时发起 offer 后状态异常，如何定位？
+
+### 设计
+
+11. 设计一个最小信令协议：房间、成员、offer/answer、candidate、错误和心跳。
+12. 为一个 WebRTC Demo 写生命周期表：track、peer connection、data channel、监听器和定时器。
+13. 设计一个 TURN 可用性验证实验，记录候选类型、路径和延迟代价。
