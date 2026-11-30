@@ -33,6 +33,7 @@ Linux/macOS 的可执行文件通常位于 `build/labs/01-av-foundation/wav_insp
 ```text
 .
 ├── docs/                  # 总路线、阶段学习文档和每周计划
+│   └── tutorial/          # 可直接阅读的 14 章教程正文
 ├── labs/                  # 可编译实验和后续 FFmpeg/WebRTC 实验
 ├── notes/                 # 概念卡片、源码阅读和故障复盘模板
 ├── projects/              # 阶段项目说明与验收清单
@@ -40,6 +41,29 @@ Linux/macOS 的可执行文件通常位于 `build/labs/01-av-foundation/wav_insp
 ├── scripts/               # 环境检查和辅助脚本
 └── CMakeLists.txt
 ```
+
+## 教程正文
+
+[docs/tutorial/](docs/tutorial/README.md) 是可以直接阅读的教程，不再只是任务清单。每章统一包含速读结论、核心原理、工程实践、实验、常见故障和自测六部分：
+
+| 章节 | 内容 | 重要性 |
+| --- | --- | --- |
+| [00 学习入口](docs/tutorial/00-getting-started.md) | 环境、工具顺序、实验记录模板 | B |
+| [01 音视频数据基础](docs/tutorial/01-media-data.md) | 采样、PCM、像素格式、时间戳 | B/A |
+| [02 协议与网络](docs/tutorial/02-protocols.md) | RTP/RTCP、RTSP、RTMP、HLS、TS/MP4 | A |
+| [03 编码与封装](docs/tutorial/03-codecs-containers.md) | I/P/B 帧、GOP、PTS/DTS、转码 | A |
+| [04 流媒体系统](docs/tutorial/04-streaming-architecture.md) | 管线、线程、队列、时钟、故障树 | B |
+| [05 FFmpeg 命令行](docs/tutorial/05-ffmpeg-cli.md) | ffprobe、流映射、转封装、验证 | A |
+| [06 FFmpeg 实时链路](docs/tutorial/06-ffmpeg-streaming.md) | 推流、录制、延迟、重连 | A |
+| [07 滤镜与采集](docs/tutorial/07-filters-capture.md) | filtergraph、设备、格式协商 | B |
+| [08 FFmpeg C/C++ API](docs/tutorial/08-ffmpeg-api.md) | 对象生命周期、错误码、flush | A+ |
+| [09 FFplay 源码模型](docs/tutorial/09-ffplay-model.md) | 线程、队列、时钟、同步 | A |
+| [10 WebRTC 建连与 API](docs/tutorial/10-webrtc-connection.md) | SDP、ICE、状态机、PeerConnection | A/B |
+| [11 WebRTC 质量与安全](docs/tutorial/11-webrtc-quality.md) | DTLS/SRTP、getStats、网络优化 | A |
+| [12 工程交付与排障](docs/tutorial/12-engineering-delivery.md) | 日志、测试、复现、交付 | A |
+| [13 综合复习与检查清单](docs/tutorial/13-review-and-checklists.md) | 章节模板、参考答案、综合题 | A |
+
+16 周与章节的对应关系见 [总路线图](docs/01-roadmap.md)。
 
 ## 记录规则
 
