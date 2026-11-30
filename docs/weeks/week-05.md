@@ -4,6 +4,10 @@
 - 重要性：A 核心深学
 - 主问题：如何用 FFmpeg 快速确认媒体事实，并安全地改变它？
 
+## 教程章节
+
+[FFmpeg 命令行](../tutorial/05-ffmpeg-cli.md) 按“探测 → 选择流 → 验证输出”组织，并说明选项作用域、`-ss` 位置和日志语义。
+
 ## 任务
 
 1. 熟悉 `ffmpeg -i`、`ffprobe -show_streams -show_format`、stream mapping、日志等级和退出码。

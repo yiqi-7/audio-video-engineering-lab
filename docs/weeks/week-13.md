@@ -4,6 +4,10 @@
 - 重要性：B 常用掌握
 - 主问题：WebRTC API 中的对象如何协作，谁拥有媒体轨道？
 
+## 教程章节
+
+[WebRTC 建连与 API](../tutorial/10-webrtc-connection.md) 的 API 边界、状态机和最小双页面实验部分。
+
 ## 任务
 
 练习 `getUserMedia`、`RTCPeerConnection`、track、transceiver、`RTCDataChannel`；记录对象创建和销毁；完成视频轨道与数据通道实验。

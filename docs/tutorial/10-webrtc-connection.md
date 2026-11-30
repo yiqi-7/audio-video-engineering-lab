@@ -10,7 +10,7 @@ WebRTC 的连接建立可以拆成三条线：信令交换会话描述，ICE 找
 
 `RTCPeerConnection` 管理连接、协商、传输和媒体轨道；`getUserMedia` 获取本地设备轨道；`RTCDataChannel` 传输应用数据。对象边界和状态变化比 API 名称更重要。
 
-## 建连时序
+## 核心原理：建连时序
 
 ```text
 呼叫方                         被呼叫方
@@ -26,7 +26,7 @@ WebRTC 的连接建立可以拆成三条线：信令交换会话描述，ICE 找
 
 实际 candidate 可能在 Offer/Answer 之后异步到达。生产信令要处理 candidate 缓存、连接关闭、重复消息、超时和重连，而不是只处理理想顺序。
 
-## SDP 和信令
+## 核心原理：SDP 和信令
 
 SDP 描述媒体方向、编解码、payload type、候选相关信息和协商参数。工程阅读时重点看 `m=` 行、方向属性、codec、BUNDLE、`rtcp-mux` 和媒体 MID。它不是媒体数据，也不是完整的鉴权系统。信令层要定义消息类型、会话 ID、发送方、版本、超时和错误响应。
 
@@ -34,7 +34,7 @@ SDP 描述媒体方向、编解码、payload type、候选相关信息和协商�
 
 工程上不要把任意 SDP 文本无条件信任地拼接到命令或日志中；需要限制大小、校验会话归属和防止注入。
 
-## ICE、STUN、TURN
+## 核心原理：ICE、STUN、TURN
 
 ICE 收集候选地址并进行连通性检查：
 
@@ -44,7 +44,7 @@ ICE 收集候选地址并进行连通性检查：
 
 直连失败不一定是代码逻辑错误，可能是 NAT、企业网络或防火墙限制。TURN 能提高可达性，但会增加服务器带宽和成本。
 
-## 常用 API 的边界
+## 工程实践：常用 API 的边界
 
 ```javascript
 const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
@@ -58,11 +58,11 @@ pc.ontrack = event => remoteVideo.srcObject = event.streams[0];
 
 `RTCDataChannel` 有自己的可靠性、顺序和拥塞语义；不要把大文件或高频控制消息无节制地塞入媒体通道。
 
-## 状态机
+## 工程实践：状态机
 
 至少观察：`signalingState`、`iceGatheringState`、`iceConnectionState`、`connectionState`。状态机比单个 `ontrack` 回调更能说明连接卡在哪里。
 
-## 工程实验
+## 实验：最小双页面通话
 
 做一个最小双页面实验：
 

@@ -4,6 +4,10 @@
 - 重要性：A+ 核心深学
 - 主问题：如何把 FFmpeg 命令变成可维护、可诊断的 C++ 代码？
 
+## 教程章节
+
+[FFmpeg C/C++ API](../tutorial/08-ffmpeg-api.md) 覆盖对象生命周期、send/receive 状态机、`EAGAIN`/EOF/flush 语义和 time base 转换。
+
 ## 必须掌握
 
 `AVFormatContext`、`AVCodecContext`、`AVPacket`、`AVFrame`、`SwsContext`、`SwrContext` 的职责、所有权、生命周期和错误路径。

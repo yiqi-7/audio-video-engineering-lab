@@ -4,6 +4,10 @@
 - 重要性：A 核心深学
 - 主问题：播放器如何让读取、解码和播放并行推进？
 
+## 教程章节
+
+[FFplay 源码模型](../tutorial/09-ffplay-model.md) 给出线程、PacketQueue/FrameQueue、serial 和源码阅读顺序，并说明如何固定 FFmpeg commit。
+
 ## 任务
 
 沿着入口、事件循环、读取线程、packet queue 和 decoder 路径阅读。每次只追一个对象，记录创建、写入、读取、阻塞、唤醒和释放位置。

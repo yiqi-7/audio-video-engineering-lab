@@ -4,6 +4,10 @@
 - 重要性：A 核心深学
 - 主问题：一帧媒体从发送端到播放端，协议分别负责什么？
 
+## 教程章节
+
+[协议与网络](../tutorial/02-protocols.md) 覆盖 RTP/RTCP、RTSP、RTMP、HLS、SDP、TS/MP4 的职责边界和分层排障顺序。
+
 ## 必须掌握
 
 RTP/RTCP、RTSP、RTMP、HLS、TCP/UDP、SDP、TS、MP4 的职责边界；序列号、时间戳、乱序、丢包、重传、缓冲和播放延迟。

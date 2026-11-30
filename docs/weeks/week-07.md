@@ -4,6 +4,10 @@
 - 重要性：B 常用掌握
 - 主问题：如何把一个媒体处理需求拆成可验证的 filtergraph？
 
+## 教程章节
+
+[滤镜与采集](../tutorial/07-filters-capture.md) 讲解 filtergraph 节点、格式协商、设备能力差异和降级策略。
+
 ## 任务
 
 掌握 `scale`、`format`、`fps`、`drawtext`、`overlay`、`tile`、`transpose` 和音量调整等经典滤镜；完成一次摄像头或屏幕采集；记录设备格式和失败原因。

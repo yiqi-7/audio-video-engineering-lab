@@ -10,7 +10,7 @@
 
 FFmpeg 命令的核心对象是：输入、输入流、过滤器、编码器、输出流、复用器和输出。`-map` 明确选择流；`-c copy` 只复制压缩数据；不写 `-c copy` 时，FFmpeg 可能根据输出格式选择编码器并重新编码。
 
-## 第一步：探测
+## 核心原理：探测
 
 ```bash
 ffprobe -v error -show_format -show_streams input.mp4
@@ -31,7 +31,7 @@ ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate
 ffprobe -v error -of json -show_format -show_streams input.mp4
 ```
 
-## 第二步：选择流和处理
+## 核心原理：流选择与处理
 
 只保留第一路视频和第二路音频：
 
@@ -65,7 +65,7 @@ ffmpeg -i input.mp4 -map 0 -c copy output.mkv
 
 选项有作用域：输入选项放在输入前，输出选项放在对应输出前；多输入、多输出时尤其不能把一个输出的参数误认为全局参数。
 
-## 第三步：验证
+## 工程实践：验证输出
 
 输出不是“命令成功返回”就算正确。至少验证：
 
@@ -76,7 +76,7 @@ ffmpeg -v error -i output.mp4 -f null -
 
 第二条命令会尝试读取并解码到空输出，适合快速发现损坏、解码失败和时间戳问题。更严格的系统还需要验证播放、时长、音画流数量和关键业务指标。
 
-## 日志和错误语义
+## 工程实践：日志和错误语义
 
 - `-v error`：只保留错误，适合自动化检查。
 - `-v warning`：保留警告，适合人工实验。
@@ -85,7 +85,7 @@ ffmpeg -v error -i output.mp4 -f null -
 
 把 stderr 保存下来，日志中记录输入、命令、版本、退出码和输出路径。不要只把最后一句错误复制到 Issue 中。
 
-## 工程实验
+## 实验：命令实验册
 
 建立 `labs/02-ffmpeg/commands.md`，每条实验包含：
 

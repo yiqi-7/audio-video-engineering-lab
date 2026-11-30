@@ -10,7 +10,7 @@
 
 TCP 提供可靠有序字节流，UDP 提供无连接数据报。实时媒体通常更关心时间和延迟，是否重传取决于协议和业务，而不是“可靠一定更好”。
 
-## RTP/RTCP
+## 核心原理：RTP 与 RTCP
 
 RTP 包通常包含 payload type、sequence number、timestamp 和 SSRC 等信息：
 
@@ -21,7 +21,7 @@ RTP 包通常包含 payload type、sequence number、timestamp 和 SSRC 等信�
 
 RTCP 不承载主要媒体内容，而是提供接收报告、发送报告、往返时间和丢包等反馈。工程排障时，RTP 告诉你“包到了什么样”，RTCP 帮助判断“传输质量如何”。
 
-## RTSP、RTMP、HLS
+## 核心原理：RTSP、RTMP、HLS 与封装
 
 | 技术 | 主要职责 | 常见优点 | 常见代价 |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ RTMP 通常经历握手，再传输 chunk 和 message；发布时还要匹配应
 
 MPEG-TS 中 PAT 指向 PMT，PMT 描述音视频 PID，PES 携带编码数据，PCR 帮助恢复节目时钟。MP4 使用 box/atom 组织元数据和媒体，`moov` 的位置会影响启动和渐进播放，fragmented MP4 则把媒体拆成片段。TS、MP4、FLV 是封装或容器概念，也不是“网络协议”的同义词。
 
-## 工程排障顺序
+## 工程实践：分层排障顺序
 
 遇到“连接成功但无画面”，按层排查：
 
@@ -48,7 +48,7 @@ MPEG-TS 中 PAT 指向 PMT，PMT 描述音视频 PID，PES 携带编码数据，
 
 不要一开始就改十个参数。先使用日志、抓包和 `ffprobe` 把故障定位到一层。
 
-## 实验：协议和封装观察
+## 实验：协议与封装观察
 
 对同一段测试媒体执行：
 

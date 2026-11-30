@@ -4,6 +4,10 @@
 - 重要性：A 核心深学
 - 主问题：WebRTC 卡顿或画质下降时，如何用指标而不是感觉定位原因？
 
+## 教程章节
+
+[WebRTC 质量与安全](../tutorial/11-webrtc-quality.md) 讲解 DTLS/SRTP 职责、`getStats()` 关联方法和受限网络实验。
+
 ## 必须掌握
 
 RTP/RTCP、SRTP、DTLS、抖动缓冲、丢包、RTT、码率、帧率、分辨率和拥塞控制的关系。
